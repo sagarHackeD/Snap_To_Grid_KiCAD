@@ -41,6 +41,13 @@ class SnapToGrid(pcbnew.ActionPlugin):
         grid_selection = wx.FindWindowById(pcbnew.ID_ON_GRID_SELECT).GetStringSelection()
 
         x_grid, y_grid = get_grid(grid_selection)
+        if x_grid is None or y_grid is None or x_grid <= 0 or y_grid <= 0:
+            wx.MessageBox(
+                "Unable to determine the selected grid. Please select a supported grid.",
+                "Snap To Grid",
+                wx.OK | wx.ICON_WARNING,
+            )
+            return
 
         x_origin, y_origin = self.get_grid_origin(board)
 
@@ -48,8 +55,8 @@ class SnapToGrid(pcbnew.ActionPlugin):
             if footprint.IsSelected() and not footprint.IsLocked():
                 x_pos, y_pos = footprint.GetPosition()
 
-                x = self.round_off(x_pos, x_grid) + x_origin
-                y = self.round_off(y_pos, y_grid) + y_origin
+                x = self.round_off(x_pos - x_origin, x_grid) + x_origin
+                y = self.round_off(y_pos - y_origin, y_grid) + y_origin
 
                 # x = round(pos[0],grid) #there is something wrong with python round funtion
                 # so i roled back to previous metohd on 28/09/2020
